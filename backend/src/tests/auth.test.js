@@ -1,3 +1,6 @@
+process.env.JWT_SECRET = 'test-only-secret-for-jest';
+process.env.NODE_ENV = 'test';
+
 const request = require('supertest');
 const app = require('../index');
 

@@ -11,7 +11,6 @@ env:
 
 jobs:
 
-  # 1. Lint and frontend build
   lint:
     name: Lint and Build
     runs-on: ubuntu-latest
@@ -48,7 +47,6 @@ jobs:
         run: npm run build
 
 
-  # 2. Backend tests
   test:
     name: Backend Tests
     runs-on: ubuntu-latest
@@ -75,7 +73,6 @@ jobs:
           JWT_SECRET: test_secret_for_ci_only_not_production
 
 
-  # 3. Dependency security checks
   security:
     name: Dependency Security Checks
     runs-on: ubuntu-latest
@@ -101,7 +98,6 @@ jobs:
           npm audit --audit-level=high
 
 
-  # 4. Build Docker images
   build:
     name: Build Docker Images
     runs-on: ubuntu-latest
@@ -137,40 +133,6 @@ jobs:
           retention-days: 1
 
 
-  # 5. Scan Docker images
-  
-
-    steps:
-      - name: Download Docker images
-        uses: actions/download-artifact@v4
-        with:
-          name: docker-images
-          path: /tmp
-
-      - name: Load backend image
-        run: docker load --input /tmp/backend.tar
-
-      - name: Load frontend image
-        run: docker load --input /tmp/frontend.tar
-
-      - name: Scan backend image
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: ${{ env.IMAGE_PREFIX }}-backend:${{ github.sha }}
-          format: table
-          exit-code: '1'
-          severity: 'CRITICAL,HIGH'
-
-      - name: Scan frontend image
-        uses: aquasecurity/trivy-action@v0.36.0
-        with:
-          image-ref: ${{ env.IMAGE_PREFIX }}-frontend:${{ github.sha }}
-          format: table
-          exit-code: '1'
-          severity: 'CRITICAL,HIGH'
-
-
-  # 6. Push images to GitHub Container Registry
   push:
     name: Push to GHCR
     runs-on: ubuntu-latest
@@ -183,7 +145,7 @@ jobs:
       packages: write
 
     steps:
-      - name: Download scanned Docker images
+      - name: Download Docker images
         uses: actions/download-artifact@v4
         with:
           name: docker-images

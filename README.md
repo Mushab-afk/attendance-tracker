@@ -57,7 +57,8 @@ docker-compose exec backend node src/db/seed.js
 ## CI/CD Pipeline
 
 ```
-Push → Lint → Test → Security (npm audit) → Build → Trivy Scan → Push to GHCR
+Push → Lint → Test → Security (npm audit) → Build
+ → Push to GHCR
 ```
 
 Pull requests run steps 1–5. Pushing to `main` additionally pushes images to GHCR.
